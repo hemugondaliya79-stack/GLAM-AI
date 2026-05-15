@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GLAMAI - AI Face Makeover Analysis & Beauty Report</title>
+    <meta name="description"
+        content="Get a personalized AI face makeover analysis. Discover your best features and get tailored beauty advice with GLAMAI.">
+    <meta name="keywords" content="AI beauty scanner, face analysis, makeover app, beauty report, glamai">
+    <meta property="og:title" content="GLAMAI - AI Face Makeover Analysis">
+    <meta property="og:description" content="Discover your best features with GLAMAI's AI powered beauty scanner.">
+    <meta property="og:type" content="website">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="toast-container" class="toast-container"></div>
+    <div class="app-container">
+        <!-- Background Elements -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="grid-overlay"></div>
+
+        <!-- Header -->
+        <header style="position: relative; width: 100%; max-width: 600px; margin: 0 auto;">
+            <!-- Master Back Button securely fixed inside the header tracking GLAM AI line perfectly -->
+            <button id="btn-master-back" class="back-btn hidden" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); bottom: auto; padding: 8px 12px; margin: 0; z-index: 9999;"><i class="ph-bold ph-arrow-left"></i> Back</button>
+            
+            <div class="logo">
+                <i class="ph-fill ph-sparkle"></i> GLAM<span class="gradient-text">AI</span>
+            </div>
+        </header>
+
+        <!-- View: Home -->
+        <section id="view-home" class="view active">
+            <div class="landing-content">
+                <div class="logo-container">
+                    <h1>GLAM <span class="gradient-text">AI</span></h1>
+                    <p class="tagline">Smart Beauty & Face Analyzer</p>
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-start" class="btn-primary" disabled style="opacity:0.7; cursor:not-allowed;">
+                        <i id="btn-start-icon" class="ph-bold ph-spinner ph-spin"></i> <span id="btn-start-text">Loading AI Models...</span>
+                    </button>
+                    <!-- Upload Input Hidden -->
+                    <input type="file" id="file-upload" accept="image/*" style="display: none;">
+                    <button id="btn-upload" class="btn-secondary" disabled style="opacity:0.7; cursor:not-allowed;">
+                        <i class="ph-bold ph-upload-simple"></i> Upload Photo
+                    </button>
+                </div>
+
+                <div class="how-it-works">
+                    <div class="step-item">
+                        <div class="step-icon"><i class="ph-duotone ph-scan"></i></div>
+                        <p>Scan Face</p>
+                    </div>
+                    <div class="step-arrow"><i class="ph-bold ph-arrow-right"></i></div>
+                    <div class="step-item">
+                        <div class="step-icon"><i class="ph-duotone ph-magic-wand"></i></div>
+                        <p>AI Analyzes</p>
+                    </div>
+                    <div class="step-arrow"><i class="ph-bold ph-arrow-right"></i></div>
+                    <div class="step-item">
+                        <div class="step-icon"><i class="ph-duotone ph-sparkle"></i></div>
+                        <p>Get Result</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Gender Selection -->
+        <section id="view-gender" class="view hidden">
+            <div class="gender-container">
+                <h2>Select Your <span class="gold-text">Gender</span></h2>
+                <div class="gender-cards">
+                    <div class="gender-card" data-gender="female">
+                        <i class="ph-duotone ph-gender-female"></i>
+                        <p>Female</p>
+                    </div>
+                    <div class="gender-card" data-gender="male">
+                        <i class="ph-duotone ph-gender-male"></i>
+                        <p>Male</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Scanner -->
+        <section id="view-scanner" class="view hidden" style="padding: 0;">
+            <div class="scanner-ui">
+                <video id="camera-video" autoplay playsinline muted></video>
+                
+                <div class="photo-scanner-oval">
+                    <div class="photo-scan-line"></div>
+                </div>
+
+                <div class="photo-scan-status">
+                    <div class="progress-circle">
+                        <svg viewBox="0 0 100 100">
+                           <circle class="bg" cx="50" cy="50" r="45"></circle>
+                           <circle class="progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                        </svg>
+                        <span id="scan-progress-text">0%</span>
+                    </div>
+                    <p id="scan-status-text">Please. hold your phone</p>
+                    <p id="scan-advice" class="hidden">Please ensure good lighting</p>
+                    <button id="btn-scan-retry" class="btn-secondary small hidden" style="margin-top:10px;">
+                        <i class="ph-bold ph-arrow-clockwise"></i> Try Again
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Results (Report Card Style) -->
+        <section id="view-results" class="view hidden">
+            <div class="report-card" id="final-report">
+
+                <div class="report-banner">
+                    <h2>GLAM <span class="gold-text">AI</span> REPORT</h2>
+                </div>
+
+                <div class="report-info-bar">
+
+                    <span id="report-date">DATE: OCT 26, 2023</span>
+                </div>
+
+                <div class="report-main-content">
+                    <!-- Left Side: Face -->
+                    <div class="report-left-panel">
+                        <div class="captured-face-full">
+                            <img id="result-face-image" src="" alt="Face">
+                            <div class="face-grid-overlay"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Scores & Details -->
+                    <div class="report-right-panel">
+                        <!-- 1. Overall Score -->
+                        <div class="report-box">
+                            <div class="box-header header-cyan">
+                                <span class="step-num">1.</span> OVERALL BEAUTY SCORE
+                            </div>
+                            <div class="box-content score-content">
+                                <div class="big-score">
+                                    <span class="score-value" id="final-score-val">89</span>
+                                    <span class="score-total">/ 100</span>
+                                    <i class="ph-fill ph-sparkle score-sparkle"></i>
+                                </div>
+                                <div class="score-bar-container">
+                                    <div class="score-bar-bg">
+                                        <div class="score-bar-fill" id="score-bar-fill"></div>
+                                    </div>
+                                    <div class="score-label">EXCELLENT HARMONY <span class="stars">⭐⭐⭐⭐</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Facial Symmetry (Top features) -->
+                        <div class="report-box">
+                            <div class="box-header header-pink">
+                                <span class="step-num">2.</span> KEY ANALYSIS
+                            </div>
+                            <div class="box-content">
+                                <ul id="list-best-top" class="custom-report-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- 3. Feature Harmony -->
+            <div class="report-box">
+                <div class="box-header header-gold">
+                    <span class="step-num">3.</span> FEATURE HARMONY
+                </div>
+                <div class="box-content">
+                    <div class="harmony-grid" id="list-best-bottom">
+                        <!-- Features -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Recommendations -->
+            <div class="report-box">
+                <div class="box-header header-purple">
+                    <span class="step-num">4.</span> RECOMMENDATIONS
+                </div>
+                <div class="box-content">
+                    <div class="recommendations-grid" id="list-improve">
+                        <!-- Improvements -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PRO ANALYSIS -->
+            <div class="report-box pro-box" id="pro-analysis-box" style="display:none;">
+                <div class="box-header header-gold glow-header">
+                    <span class="step-num"><i class="ph-fill ph-crown" style="color: gold;"></i></span> PRO ANALYSIS
+                </div>
+                <div class="box-content">
+                    <div class="pro-block">
+                        <h3 class="pro-title">Color Season Profile: <span id="pro-season-title"></span></h3>
+                        <p class="pro-desc" id="pro-season-desc"></p>
+                        <div class="color-swatches" id="pro-swatches"></div>
+                    </div>
+                    <div class="pro-block" style="margin-top:20px;">
+                        <h3 class="pro-title">Advanced Skincare Routine</h3>
+                        <div class="routine-card am-routine">
+                            <strong><span style="color:#FFD700;">☀️ AM:</span></strong> <span id="pro-am-routine"></span>
+                        </div>
+                        <div class="routine-card pm-routine">
+                            <strong><span style="color:#00e1ff;">🌙 PM:</span></strong> <span id="pro-pm-routine"></span>
+                        </div>
+                    </div>
+                    <div class="pro-block" style="margin-top:20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                        <h3 class="pro-title"><i class="ph-fill ph-robot"></i> AI Conclusion</h3>
+                        <p class="pro-desc" id="ai-conclusion-text" style="color:#e0e0e0; font-style:italic; line-height: 1.5;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-actions">
+                <button id="btn-download" class="btn-primary small">Save Report</button>
+                <button id="btn-retry" class="btn-secondary small">Scan Again</button>
+            </div>
+            <div class="report-footer-logo">
+                &copy; 2026 GLAMAI ANALYTICS
+            </div>
+    </div>
+    </section>
+
+    </div>
+    
+    <!-- Face-API.js for true facial measurement -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
